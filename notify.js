@@ -1,4 +1,6 @@
-/* notify.js — adds a 🔔 bell with the unread-message count to the user header.
+/* notify.js — shows a 🔔 Notifications link (with unread count) in the user header
+   ONLY when the admin has sent the user an unread notification.
+   When there is nothing unread, the link is removed.
    Add this line just before </body> on every USER page:
        <script src="notify.js"></script>
 */
@@ -36,11 +38,25 @@
   }
 
   function render() {
-    if (localStorage.getItem('isLoggedIn') !== 'true' && !localStorage.getItem('isLoggedIn')) return;
-    var nav = document.querySelector('header nav');
-    if (!nav) return;
-    injectStyle();
     var bell = document.getElementById('notifBell');
+    var nav = document.querySelector('header nav');
+
+    /* not logged in, or no header on this page: make sure no link is left behind */
+    if (!localStorage.getItem('isLoggedIn') || !nav) {
+      if (bell) bell.remove();
+      return;
+    }
+
+    var n = unreadCount();
+
+    /* nothing unread: remove the Notifications link completely */
+    if (n === 0) {
+      if (bell) bell.remove();
+      return;
+    }
+
+    /* unread notifications: show the link with the count */
+    injectStyle();
     if (!bell) {
       bell = document.createElement('a');
       bell.id = 'notifBell';
@@ -50,8 +66,7 @@
       if (logout && logout.parentNode === nav) nav.insertBefore(bell, logout);
       else nav.appendChild(bell);
     }
-    var n = unreadCount();
-    bell.innerHTML = '\uD83D\uDD14 Messages' + (n > 0 ? ' <span class="notif-badge">' + n + '</span>' : '');
+    bell.innerHTML = '\uD83D\uDD14 Notifications <span class="notif-badge">' + n + '</span>';
   }
 
   render();
